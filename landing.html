@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dozor — Сервис конфигураций</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <meta name="description" content="Dozor — быстрый и надёжный сервис конфигураций. Серверы в 15+ локациях, безлимитный трафик.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=109923042','ym');
+    ym(109923042,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109923042" style="position:absolute;left:-9999px;" alt=""/></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+  <style>
+    :root {
+      --bg:           #080909;
+      --surface:      #0E0F0F;
+      --surface2:     #161818;
+      --surface3:     #1E2020;
+      --green:        #1DB954;
+      --green-bright: #25E567;
+      --green-glow:   rgba(29,185,84,.12);
+      --green-border: rgba(29,185,84,.25);
+      --border:       #1A1C1C;
+      --border2:      #252828;
+      --text:         #EDEFED;
+      --text-muted:   #6B7A6B;
+      --text-dim:     #3A4040;
+      --r:            10px;
+      --r-lg:         18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    /* ── BACKGROUND ORBS ── */
+    .page-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); }
+    .orb-tl { width: 700px; height: 700px; background: radial-gradient(circle, rgba(29,185,84,.13) 0%, transparent 70%); top: -200px; left: -200px; animation: orb-drift 18s ease-in-out infinite alternate; }
+    .orb-tr { width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,234,160,.09) 0%, transparent 70%); top: 5%; right: -180px; animation: orb-drift 22s ease-in-out infinite alternate-reverse; }
+    .orb-ml { width: 600px; height: 600px; background: radial-gradient(circle, rgba(29,185,84,.07) 0%, transparent 70%); top: 45%; left: -250px; animation: orb-drift 26s ease-in-out infinite alternate; }
+    .orb-mr { width: 550px; height: 550px; background: radial-gradient(circle, rgba(37,229,103,.08) 0%, transparent 70%); top: 55%; right: -200px; animation: orb-drift 20s ease-in-out infinite alternate-reverse; }
+    .orb-bl { width: 650px; height: 650px; background: radial-gradient(circle, rgba(29,185,84,.1) 0%, transparent 70%); bottom: -200px; left: 25%; animation: orb-drift 24s ease-in-out infinite alternate; }
+    @keyframes orb-drift { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-20px) scale(1.05)} 100%{transform:translate(-20px,30px) scale(.96)} }
+
+    /* Ensure content is above orbs */
+    nav, section, footer { position: relative; z-index: 1; }
+    .display { font-family: 'Syne', sans-serif; }
+    .mono    { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* ── NAV ── */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(8,9,9,.9); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .nav-logo-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-brand { display: flex; align-items: center; gap: 5px; font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.2px; }
+    .nav-brand .heart { color: #f43f5e; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    /* User widget (logged-in state) */
+    .user-widget { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: background .15s; }
+    .user-widget:hover { background: rgba(255,255,255,.06); }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #080909; overflow: hidden; flex-shrink: 0; }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .user-chevron { color: var(--text-muted); font-size: 10px; transition: transform .2s; }
+    .user-widget.open .user-chevron { transform: rotate(180deg); }
+    .user-dropdown { position: absolute; top: calc(100% + 10px); right: 0; background: #111313; border: 1px solid var(--border); border-radius: 14px; min-width: 210px; padding: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.5); z-index: 300; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, visibility .18s, transform .18s; }
+    .user-widget.open .user-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+    .user-dd-head { padding: 10px 12px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+    .user-dd-sub { font-size: 12px; font-weight: 600; color: var(--green); display: flex; align-items: center; gap: 6px; }
+    .user-dd-sub::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--green); flex-shrink:0; }
+    .user-dd-sub.inactive { color: var(--text-muted); }
+    .user-dd-sub.inactive::before { background: var(--text-muted); }
+    .user-dd-days { font-size: 11px; color: var(--text-muted); margin-top: 3px; padding-left: 12px; }
+    .user-dropdown a, .user-dropdown button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--text); background: none; border: none; cursor: pointer; transition: background .15s; font-family: 'Outfit',sans-serif; }
+    .user-dropdown a:hover, .user-dropdown button:hover { background: rgba(255,255,255,.07); }
+    .user-dd-logout { color: #f87171 !important; }
+
+    /* ── BUTTONS ── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 20px; border-radius: var(--r); font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; border: none; transition: all .2s; white-space: nowrap; line-height: 1; }
+    .btn-sm   { padding: 8px 16px; font-size: 13px; }
+    .btn-lg   { padding: 14px 28px; font-size: 16px; border-radius: 12px; }
+    .btn-xl   { padding: 16px 36px; font-size: 16px; border-radius: 12px; }
+    .btn-ghost   { background: transparent; color: var(--text-muted); border: 1px solid var(--border2); }
+    .btn-ghost:hover   { color: var(--text); border-color: #383c3c; }
+    .btn-primary { background: var(--green); color: #000; font-weight: 700; }
+    .btn-primary:hover { background: var(--green-bright); transform: translateY(-1px); box-shadow: 0 8px 28px rgba(29,185,84,.3); }
+    .btn-outline { background: transparent; color: var(--green); border: 1px solid var(--green-border); }
+    .btn-outline:hover { background: var(--green-glow); border-color: rgba(29,185,84,.45); }
+
+    /* ── HERO ── */
+    #hero { min-height: 100vh; display: flex; align-items: center; padding: 110px 0 80px; position: relative; overflow: hidden; }
+    .hero-bg-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(29,185,84,.14) 0%, rgba(29,185,84,.03) 50%, transparent 70%); }
+    .hero-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 52px 52px; opacity: .35; mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 0%, transparent 70%); }
+    .hero-content { position: relative; z-index: 1; text-align: center; max-width: 780px; margin: 0 auto; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(29,185,84,.08); border: 1px solid var(--green-border); color: var(--green); padding: 6px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; margin-bottom: 32px; }
+    .pill-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.75)} }
+    .hero-h1 { font-family: 'Syne', sans-serif; font-size: clamp(36px,6vw,68px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; margin-bottom: 22px; }
+    .text-grad {
+      background: linear-gradient(120deg, #1DB954 0%, #00EAAA 45%, #25E567 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { font-size: clamp(14px,2vw,18px); color: var(--text-muted); max-width: 500px; margin: 0 auto 44px; line-height: 1.72; }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .dl-hint { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
+    .dl-hint span { color: var(--green); }
+
+    /* STATS */
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4,1fr); margin-top: 60px;
+      border-radius: var(--r-lg); overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .h-stat { padding: 32px 20px; text-align: center; border-right: 1px solid var(--border); }
+    .h-stat:last-child { border-right: none; }
+    .h-stat-val {
+      font-family: 'Outfit', sans-serif; font-weight: 700;
+      font-size: clamp(32px, 4vw, 48px); line-height: 1;
+      color: #fff; letter-spacing: -.01em;
+    }
+    .h-stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; }
+
+    /* USER COUNTER */
+    .hero-bottom { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+    .user-counter {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 20px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+      border-radius: 100px; font-size: 14px; color: var(--text-muted);
+    }
+    .ucnt-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; flex-shrink: 0; animation: blink 2s ease-in-out infinite; }
+    .ucnt-num { font-family: 'Outfit', sans-serif; font-weight: 700; color: #fff; font-size: 15px; }
+    .btn-tg-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 100px; font-size: 14px; font-weight: 600;
+      background: #2AABEE; color: #fff; text-decoration: none; border: none; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .btn-tg-pill:hover { background: #1a9bd6; transform: translateY(-1px); }
+
+    /* ── SECTIONS ── */
+    section { padding: 80px 0; }
+    .s-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--green); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 12px; }
+    .s-title { font-family: 'Syne', sans-serif; font-size: clamp(24px,3.5vw,40px); font-weight: 800; line-height: 1.18; letter-spacing: -.025em; margin-bottom: 12px; }
+    .s-sub   { font-size: 15px; color: var(--text-muted); line-height: 1.72; max-width: 480px; }
+    .s-hd    { margin-bottom: 48px; }
+    .s-hd.center { text-align: center; }
+    .s-hd.center .s-sub { margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    #features { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .feat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border-radius: var(--r-lg); overflow: hidden; }
+    .feat-card { background: var(--surface); padding: 28px 24px; transition: background .2s; }
+    .feat-card:hover { background: var(--surface2); }
+    .feat-ico { font-size: 28px; margin-bottom: 16px; display: block; }
+    .feat-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .feat-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── SERVERS ── */
+    #servers { }
+    .srv-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .srv-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; transition: border-color .2s; }
+    .srv-card:hover { border-color: var(--border2); }
+    .srv-left { display: flex; align-items: center; gap: 10px; }
+    .srv-flag { font-size: 22px; line-height: 1; }
+    .srv-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+    .srv-city { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .srv-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .srv-status { display: flex; align-items: center; gap: 5px; }
+    .s-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2.5s infinite; }
+    .s-dot.off { background: #EF4444; animation: none; }
+    .s-online  { font-size: 12px; font-weight: 600; color: var(--green); }
+    .s-offline { font-size: 12px; font-weight: 600; color: #EF4444; }
+    .srv-ping  { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+    /* ── DOWNLOAD ── */
+    #download { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .dl-hero { text-align: center; margin-bottom: 44px; }
+    .dl-platforms { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+    .dl-p { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 20px 10px; text-align: center; text-decoration: none; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all .2s; }
+    .dl-p:hover { border-color: var(--green-border); background: var(--green-glow); transform: translateY(-2px); }
+    .dl-p.active { border-color: var(--green); background: rgba(29,185,84,.07); }
+    .dl-p-ico  { font-size: 28px; }
+    .dl-p-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+    .dl-p-src  { font-size: 11px; color: var(--text-muted); }
+
+    /* ── STEPS ── */
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .step-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--green); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .step-num::after { content:''; flex: 1; height: 1px; background: var(--border); }
+    .step-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .step-desc  { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── FAQ ── */
+    #faq { background: var(--surface); border-top: 1px solid var(--border); }
+    .faq-wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .faq-item { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .faq-q { width: 100%; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: none; border: none; color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; text-align: left; gap: 12px; }
+    .faq-ico { color: var(--green); font-size: 18px; flex-shrink: 0; transition: transform .25s; line-height: 1; }
+    .faq-item.open .faq-ico { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; font-size: 13px; color: var(--text-muted); line-height: 1.72; padding: 0 20px; }
+    .faq-item.open .faq-a { max-height: 300px; padding-bottom: 18px; }
+    .faq-a a { color: var(--green); text-decoration: none; }
+
+    /* ── CTA ── */
+    #cta { text-align: center; padding: 90px 0; }
+    .cta-inner { max-width: 580px; margin: 0 auto; background: linear-gradient(135deg, rgba(29,185,84,.1) 0%, rgba(29,185,84,.02) 60%); border: 1px solid var(--green-border); border-radius: 24px; padding: 56px 44px; }
+    .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(24px,3.5vw,38px); font-weight: 800; margin-bottom: 12px; letter-spacing: -.025em; }
+    .cta-sub   { font-size: 15px; color: var(--text-muted); margin-bottom: 32px; }
+    .cta-btns  { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── FOOTER ── */
+    footer { border-top: 1px solid var(--border); padding: 48px 0 32px; }
+    .ft-top  { display: flex; justify-content: space-between; gap: 48px; flex-wrap: wrap; margin-bottom: 40px; }
+    .ft-brand { max-width: 240px; }
+    .ft-desc { font-size: 13px; color: var(--text-muted); margin-top: 12px; line-height: 1.65; }
+    .ft-cols { display: flex; gap: 48px; flex-wrap: wrap; }
+    .ft-col-t { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; margin-bottom: 14px; }
+    .ft-links { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .ft-links a { color: var(--text-muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+    .ft-links a:hover { color: var(--text); }
+    .ft-bot { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+    .ft-copy { font-size: 12px; color: var(--text-dim); }
+
+    /* ── MODALS ── */
+    .modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box { background: #111313; border: 1px solid var(--border2); border-radius: 20px; padding: 36px 32px; width: 100%; max-width: 400px; position: relative; transform: translateY(12px); transition: transform .25s; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; background: var(--surface3); border: none; border-radius: 50%; cursor: pointer; color: var(--text-muted); font-size: 16px; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+    .modal-close:hover { background: var(--border2); color: var(--text); }
+    .modal-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .modal-logo-icon { width: 48px; height: 48px; background: var(--green); border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-logo-icon svg { width: 30px; height: 30px; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800; }
+    .modal-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .modal-form { display: flex; flex-direction: column; gap: 13px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .form-label .opt { color: var(--text-dim); font-weight: 400; font-size: 12px; margin-left: 4px; }
+    .form-input { width: 100%; padding: 10px 13px; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px; outline: none; transition: border-color .2s; }
+    .form-input::placeholder { color: var(--text-dim); }
+    .form-input:focus { border-color: var(--green); }
+    .form-submit { width: 100%; padding: 12px; background: var(--green); color: #000; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; border: none; border-radius: var(--r); cursor: pointer; transition: background .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .form-submit:hover { background: var(--green-bright); }
+    .form-submit:disabled { opacity: .55; cursor: not-allowed; }
+    .modal-divider { display: flex; align-items: center; gap: 10px; color: var(--text-dim); font-size: 12px; margin: 16px 0; }
+    .modal-divider::before, .modal-divider::after { content:''; flex:1; height:1px; background: var(--border); }
+    .modal-tg-btn { width: 100%; padding: 11px; background: rgba(29,142,217,.1); border: 1px solid rgba(29,142,217,.22); color: #5bb8f5; border-radius: var(--r); font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; transition: background .2s; }
+    .modal-tg-btn:hover { background: rgba(29,142,217,.18); }
+    .modal-tg-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .tg-wait-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; text-align: center; display: none; }
+    .tg-wait-box.show { display: block; }
+    .modal-foot { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 18px; }
+    .modal-foot a { color: var(--green); text-decoration: none; font-weight: 600; }
+    .modal-msg { font-size: 13px; padding: 10px 13px; border-radius: var(--r); margin-bottom: 12px; display: none; }
+    .modal-msg.err { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); color: #f87171; display: block; }
+    .modal-msg.ok  { background: rgba(29,185,84,.1); border: 1px solid rgba(29,185,84,.25); color: var(--green); display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: spin .7s linear infinite; }
+
+    /* ── SCROLL ANIM ── */
+    .fi { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+    .fi.show { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .feat-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 700px) {
+      .hero-stats { grid-template-columns: 1fr 1fr; }
+      .h-stat { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 12px; }
+      .h-stat:nth-child(odd)  { border-right: 1px solid var(--border); }
+      .h-stat:nth-last-child(-n+2) { border-bottom: none; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .srv-grid  { grid-template-columns: 1fr 1fr; }
+      .dl-platforms { grid-template-columns: repeat(3,1fr); }
+      .steps { grid-template-columns: 1fr; }
+      .step-num::after { display: none; }
+      .ft-top { flex-direction: column; }
+      .ft-cols { gap: 28px; }
+      .cta-inner { padding: 36px 20px; }
+      #nav-cta-btn { display: none; }
+      .modal-box { padding: 28px 18px; }
+    }
+    @media (max-width: 440px) {
+      .srv-grid  { grid-template-columns: 1fr; }
+      .dl-platforms { grid-template-columns: 1fr 1fr; }
+      .hero-cta .btn-xl { padding: 13px 20px; font-size: 15px; }
+      .hero-cta { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BACKGROUND ORBS -->
+<div class="page-orbs" aria-hidden="true">
+  <div class="orb orb-tl"></div>
+  <div class="orb orb-tr"></div>
+  <div class="orb orb-ml"></div>
+  <div class="orb orb-mr"></div>
+  <div class="orb orb-bl"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="https://mydozor.com" class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 48 48" fill="none">
+          <path fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round" d="m11.939 18.636-.659.596 1.936-12.917h8.446l-.58 3.87M20.259 28.2l-2.146 14.3H9.667l.653-4.391m17.853-1.55-.896 5.941h8.446l2.237-14.912-1.944 1.712m-15.002-1.94h6.841l-1.643 11.013 9.804-9.073L39.2 8.004l-9.941 9.986-.456 3.081h-1.526l-.799.795"/>
+          <path fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round" d="m26.478 21.866-6.254 6.288h-1.255l-.217 1.484L8.8 39.636l3.139-21 9.803-9.062-1.837 12.292zM38.079 9.129l.547-3.629h-8.445L28.17 18.911l1.089-.921"/>
+        </svg>
+      </div>
+      <span class="nav-brand"><span class="heart">❤️</span> Dozor</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Возможности</a></li>
+      <li><a href="#servers">Серверы</a></li>
+      <li><a href="#download">Скачать</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <!-- Гостевые кнопки -->
+      <span id="nav-guest">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('login')">Войти</button>
+        <button class="btn btn-primary btn-sm" id="nav-cta-btn" onclick="openModal('register')">Получить ключ бесплатно</button>
+      </span>
+      <!-- Юзер-виджет (залогинен) -->
+      <div class="user-widget" id="user-widget" style="display:none" onclick="toggleUserMenu(event)">
+        <div class="user-avatar" id="user-avatar-el"><span id="user-initials">?</span></div>
+        <svg class="user-chevron" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="user-dropdown" id="user-dropdown">
+          <div class="user-dd-head">
+            <div class="user-dd-sub" id="dd-sub-status">Нет активной подписки</div>
+            <div class="user-dd-days" id="dd-sub-days"></div>
+          </div>
+          <a href="/cabinet/">Личный кабинет</a>
+          <button class="user-dd-logout" onclick="doLogout(event)">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content fi show">
+      <div class="hero-pill">
+        <span class="pill-dot"></span>
+        Провайдер конфигураций · Dozor
+      </div>
+      <h1 class="hero-h1 display">
+        Быстрый и надёжный<br>
+        <span class="text-grad">доступ к сети</span>
+      </h1>
+      <p class="hero-sub">
+        15+ локаций по всему миру, современный протокол,<br>безлимитный трафик — работает через приложение Happ.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-xl" id="hero-cta-btn" onclick="openModal('register')">Получить ключ бесплатно →</button>
+        <a href="#" id="hero-dl" class="btn btn-outline btn-xl" target="_blank">
+          <span id="hero-dl-ico">⬇</span> Скачать Happ
+        </a>
+      </div>
+      <p class="dl-hint" id="hero-hint"></p>
+
+      <div class="hero-stats">
+        <div class="h-stat">
+          <div class="h-stat-val">15+</div>
+          <div class="h-stat-lbl">Локаций</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-val">99.9%</div>
+          <div class="h-stat-lbl">Аптайм</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-val">∞</div>
+          <div class="h-stat-lbl">Трафик</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-val">24/7</div>
+          <div class="h-stat-lbl">Поддержка</div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="user-counter">
+          <span class="ucnt-dot"></span>
+          <span class="ucnt-num" id="user-count">14 478</span>
+          <span>пользователей уже подключились</span>
+        </div>
+        <a href="https://t.me/dozor2026_bot" class="btn-tg-pill" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          Перейти в бота
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="s-hd fi">
+      <div class="s-label">// возможности</div>
+      <h2 class="s-title display">Всё что нужно<br>для стабильной работы</h2>
+      <p class="s-sub">Современная инфраструктура с максимальной производительностью и надёжностью.</p>
+    </div>
+    <div class="feat-grid fi">
+      <div class="feat-card">
+        <span class="feat-ico">⚡</span>
+        <div class="feat-title display">Высокая скорость</div>
+        <div class="feat-desc">Выделенные серверы с пропускной способностью до 25 Гбит/с. Без искусственных ограничений.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-ico">📱</span>
+        <div class="feat-title display">Все платформы</div>
+        <div class="feat-desc">iOS, Android, Windows, macOS и Linux. Одна подписка — до 2 устройств одновременно.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-ico">∞</span>
+        <div class="feat-title display">Без лимитов</div>
+        <div class="feat-desc">Безлимитный трафик без ограничений по скорости. Никакого искусственного замедления.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-ico">🔐</span>
+        <div class="feat-title display">Надёжный протокол</div>
+        <div class="feat-desc">Современный протокол передачи данных с продвинутым шифрованием — стабильно и быстро.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-ico">🌍</span>
+        <div class="feat-title display">15+ локаций</div>
+        <div class="feat-desc">Серверы в Европе и США с автоматическим выбором оптимального маршрута.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-ico">🛡️</span>
+        <div class="feat-title display">Приватность</div>
+        <div class="feat-desc">Никаких логов активности. Ваши данные остаются только вашими. Zero-log политика.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVERS -->
+<section id="servers">
+  <div class="container">
+    <div class="s-hd fi">
+      <div class="s-label">// серверы</div>
+      <h2 class="s-title display">Статус локаций</h2>
+      <p class="s-sub">Мониторинг в реальном времени. Все серверы работают 24/7 без перерывов.</p>
+    </div>
+    <div class="srv-grid fi" id="srv-grid"></div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="container">
+    <div class="s-hd center fi">
+      <div class="s-label">// скачать</div>
+      <h2 class="s-title display">Скачайте Happ</h2>
+      <p class="s-sub">Бесплатное приложение для работы с конфигурациями. Доступно на всех платформах.</p>
+    </div>
+    <div class="dl-hero fi">
+      <a href="#" id="dl-main-btn" class="btn btn-primary" style="font-size:17px;padding:16px 44px" target="_blank">
+        <span id="dl-main-ico">⬇</span>
+        Скачать для <span id="dl-main-platform">вашей платформы</span>
+      </a>
+      <p style="margin-top:10px;font-size:12px;color:var(--text-dim)" id="dl-main-hint">Определяем платформу…</p>
+    </div>
+    <div class="dl-platforms fi">
+      <a href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" class="dl-p" id="dlp-ios" target="_blank">
+        <span class="dl-p-ico">🍏</span>
+        <span class="dl-p-name display">iOS</span>
+        <span class="dl-p-src">App Store</span>
+      </a>
+      <a href="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" class="dl-p" id="dlp-macos" target="_blank">
+        <span class="dl-p-ico">💻</span>
+        <span class="dl-p-name display">macOS</span>
+        <span class="dl-p-src">App Store</span>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.happproxy" class="dl-p" id="dlp-android" target="_blank">
+        <span class="dl-p-ico">🤖</span>
+        <span class="dl-p-name display">Android</span>
+        <span class="dl-p-src">Google Play</span>
+      </a>
+      <a href="https://github.com/Happ-proxy/happ-desktop/releases/tag/2.17.1" class="dl-p" id="dlp-windows" target="_blank">
+        <span class="dl-p-ico">🪟</span>
+        <span class="dl-p-name display">Windows</span>
+        <span class="dl-p-src">GitHub</span>
+      </a>
+      <a href="http://happ.su/main/ru" class="dl-p" id="dlp-linux" target="_blank">
+        <span class="dl-p-ico">🐧</span>
+        <span class="dl-p-name display">Linux</span>
+        <span class="dl-p-src">happ.su</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="s-hd fi">
+      <div class="s-label">// как начать</div>
+      <h2 class="s-title display">Три шага до<br>стабильного соединения</h2>
+    </div>
+    <div class="steps">
+      <div class="step fi">
+        <div class="step-num">01 ────────────────</div>
+        <div class="step-title display">Скачайте Happ</div>
+        <div class="step-desc">Установите приложение Happ на своё устройство из App Store, Google Play или другого источника для вашей платформы.</div>
+      </div>
+      <div class="step fi">
+        <div class="step-num">02 ────────────────</div>
+        <div class="step-title display">Получите ключ</div>
+        <div class="step-desc">Зарегистрируйтесь в личном кабинете Dozor и получите персональный ключ конфигурации.</div>
+      </div>
+      <div class="step fi">
+        <div class="step-num">03 ────────────────</div>
+        <div class="step-title display">Подключитесь</div>
+        <div class="step-desc">Введите ключ в приложении Happ, выберите сервер — и готово. Весь процесс займёт меньше двух минут.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="s-hd center fi">
+      <div class="s-label">// faq</div>
+      <h2 class="s-title display">Частые вопросы</h2>
+    </div>
+    <div class="faq-wrap">
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Что такое Dozor?<span class="faq-ico">+</span></button>
+        <div class="faq-a">Dozor — сервис конфигураций для приложения Happ. Мы предоставляем доступ к серверной инфраструктуре с использованием современного протокола передачи данных. Вы получаете персональный ключ и используете его в приложении Happ.</div>
+      </div>
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Как подключиться?<span class="faq-ico">+</span></button>
+        <div class="faq-a">Скачайте Happ → зарегистрируйтесь в кабинете → получите ключ → введите в приложении. Займёт около 2 минут. Подробная инструкция есть в личном кабинете после регистрации.</div>
+      </div>
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Сколько устройств можно подключить?<span class="faq-ico">+</span></button>
+        <div class="faq-a">По умолчанию один ключ работает на 2 устройствах одновременно — например телефон и ноутбук. Дополнительные слоты для устройств можно приобрести в личном кабинете.</div>
+      </div>
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Есть ли ограничения по трафику?<span class="faq-ico">+</span></button>
+        <div class="faq-a">Нет. Трафик не ограничен. Мы не устанавливаем лимиты на скорость или объём передаваемых данных.</div>
+      </div>
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Какой протокол используется?<span class="faq-ico">+</span></button>
+        <div class="faq-a">Dozor использует современный протокол передачи данных с продвинутым шифрованием, обеспечивающий высокую стабильность и надёжность соединения.</div>
+      </div>
+      <div class="faq-item fi">
+        <button class="faq-q" onclick="faqToggle(this)">Как связаться с поддержкой?<span class="faq-ico">+</span></button>
+        <div class="faq-a">Напишите нам в Telegram: <a href="https://t.me/dzr_support" target="_blank">@dzr_support</a>. Отвечаем оперативно.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner fi">
+      <h2 class="cta-title display">Готовы начать?</h2>
+      <p class="cta-sub">Получите ключ за 2 минуты и настройте Happ прямо сейчас.</p>
+      <div class="cta-btns">
+        <button class="btn btn-primary btn-lg" id="cta-section-btn" onclick="openModal('register')">Получить ключ бесплатно →</button>
+        <a href="https://t.me/dzr_support" class="btn btn-outline btn-lg" id="support-cta-btn" target="_blank">Написать в поддержку</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a href="/landing.html" class="nav-logo" style="text-decoration:none">
+          <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 48 48" fill="none">
+            <path fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round" d="m11.939 18.636-.659.596 1.936-12.917h8.446l-.58 3.87M20.259 28.2l-2.146 14.3H9.667l.653-4.391m17.853-1.55-.896 5.941h8.446l2.237-14.912-1.944 1.712m-15.002-1.94h6.841l-1.643 11.013 9.804-9.073L39.2 8.004l-9.941 9.986-.456 3.081h-1.526l-.799.795"/>
+            <path fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round" d="m26.478 21.866-6.254 6.288h-1.255l-.217 1.484L8.8 39.636l3.139-21 9.803-9.062-1.837 12.292zM38.079 9.129l.547-3.629h-8.445L28.17 18.911l1.089-.921"/>
+          </svg>
+        </a>
+        <p class="ft-desc">Быстрый и надёжный сервис конфигураций. Работает через приложение&nbsp;Happ.</p>
+      </div>
+      <div class="ft-cols">
+        <div>
+          <div class="ft-col-t display">Продукт</div>
+          <ul class="ft-links">
+            <li><a href="#features">Возможности</a></li>
+            <li><a href="#servers">Серверы</a></li>
+            <li><a href="#download">Скачать Happ</a></li>
+            <li><a href="/cabinet/">Личный кабинет</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-col-t display">Поддержка</div>
+          <ul class="ft-links">
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="https://t.me/dzr_support" target="_blank">@dzr_support</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="ft-col-t display">Документы</div>
+          <ul class="ft-links">
+            <li><a href="https://telegra.ph/Politika-konfidencialnosti-04-01-26" target="_blank">Политика конфиденциальности</a></li>
+            <li><a href="https://telegra.ph/Polzovatelskoe-soglashenie-04-01-19" target="_blank">Пользовательское соглашение</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <span class="ft-copy">© 2026 Dozor. Сервис конфигураций.</span>
+      <span class="ft-copy">Провайдер конфигураций Dozor</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════ MODAL: LOGIN ═══════════════════ -->
+<div id="modal-login" class="modal-overlay" onclick="overlayClick(event,'login')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('login')">✕</button>
+    <div class="modal-logo">
+      <div class="modal-logo-icon">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.939 18.636-.659.596 1.936-12.917h8.446l-.58 3.87M20.259 28.2l-2.146 14.3H9.667l.653-4.391m17.853-1.55-.896 5.941h8.446l2.237-14.912-1.944 1.712m-15.002-1.94h6.841l-1.643 11.013 9.804-9.073L39.2 8.004l-9.941 9.986-.456 3.081h-1.526l-.799.795"/>
+          <path stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m26.478 21.866-6.254 6.288h-1.255l-.217 1.484L8.8 39.636l3.139-21 9.803-9.062-1.837 12.292zM38.079 9.129l.547-3.629h-8.445L28.17 18.911l1.089-.921"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title display">Войти в Dozor</div>
+        <div class="modal-sub">Личный кабинет</div>
+      </div>
+    </div>
+    <div id="login-msg" class="modal-msg"></div>
+    <form class="modal-form" onsubmit="submitLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="l-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" id="l-pwd" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="form-submit" id="l-btn">Войти</button>
+    </form>
+    <div class="modal-divider">или</div>
+    <div id="tg-lw" class="tg-wait-box">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Ожидаю подтверждения в Telegram…</p>
+      <button onclick="cancelTgWait()" style="font-size:12px;color:var(--text-dim);background:none;border:none;cursor:pointer;text-decoration:underline">Отмена</button>
+    </div>
+    <button class="modal-tg-btn" id="tg-lb" onclick="startTgLogin()">
+      <svg width="17" height="17" fill="#29B6F6" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Войти через Telegram
+    </button>
+    <div class="modal-foot">Нет аккаунта? <a href="#" onclick="switchModal('login','register');return false">Зарегистрироваться</a></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODAL: REGISTER ═══════════════════ -->
+<div id="modal-register" class="modal-overlay" onclick="overlayClick(event,'register')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('register')">✕</button>
+    <div class="modal-logo">
+      <div class="modal-logo-icon">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.939 18.636-.659.596 1.936-12.917h8.446l-.58 3.87M20.259 28.2l-2.146 14.3H9.667l.653-4.391m17.853-1.55-.896 5.941h8.446l2.237-14.912-1.944 1.712m-15.002-1.94h6.841l-1.643 11.013 9.804-9.073L39.2 8.004l-9.941 9.986-.456 3.081h-1.526l-.799.795"/>
+          <path stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m26.478 21.866-6.254 6.288h-1.255l-.217 1.484L8.8 39.636l3.139-21 9.803-9.062-1.837 12.292zM38.079 9.129l.547-3.629h-8.445L28.17 18.911l1.089-.921"/>
+        </svg>
+      </div>
+      <div>
+        <div class="modal-title display">Создать аккаунт</div>
+        <div class="modal-sub">Dozor · Личный кабинет</div>
+      </div>
+    </div>
+    <div id="reg-msg" class="modal-msg"></div>
+    <form class="modal-form" onsubmit="submitRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Ваше имя</label>
+        <input class="form-input" type="text" id="r-name" placeholder="Иван" required minlength="2" autocomplete="given-name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="r-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telegram username <span class="opt">(необязательно)</span></label>
+        <input class="form-input" type="text" id="r-tg" placeholder="username" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" id="r-pwd" placeholder="Минимум 8 символов" required minlength="8" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Повторите пароль</label>
+        <input class="form-input" type="password" id="r-cfm" placeholder="Повторите пароль" required autocomplete="new-password">
+      </div>
+      <button type="submit" class="form-submit" id="r-btn">Создать аккаунт</button>
+    </form>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:10px">
+      Регистрируясь, вы принимаете <a href="https://telegra.ph/Polzovatelskoe-soglashenie-04-01-19" target="_blank" style="color:var(--green);text-decoration:none">условия сервиса</a>
+    </p>
+    <div class="modal-divider">или</div>
+    <button class="modal-tg-btn" id="tg-rb" onclick="startTgReg()">
+      <svg width="17" height="17" fill="#29B6F6" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Войти через Telegram
+    </button>
+    <div class="modal-foot">Уже есть аккаунт? <a href="#" onclick="switchModal('register','login');return false">Войти</a></div>
+  </div>
+</div>
+
+<script>
+/* ─── USER COUNTER ─── */
+(function(){
+  const BASE = 14478;
+  const REF  = new Date('2026-06-17T08:00:00Z').getTime();
+  const RATE = 2.5 / 3600000; // ~2.5 users per hour in ms
+
+  function calcCount() {
+    const elapsed = Math.max(0, Date.now() - REF);
+    const grown   = Math.floor(elapsed * RATE);
+    const stored  = parseInt(sessionStorage.getItem('ucnt') || '0');
+    return BASE + grown + stored;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('ru-RU');
+  }
+
+  const el = document.getElementById('user-count');
+  let current = calcCount();
+  if (el) el.textContent = fmt(current);
+
+  function tick() {
+    current++;
+    sessionStorage.setItem('ucnt', (parseInt(sessionStorage.getItem('ucnt') || '0') + 1).toString());
+    if (el) el.textContent = fmt(current);
+    const next = (22 + Math.random() * 16) * 60 * 1000; // 22–38 мин
+    setTimeout(tick, next);
+  }
+
+  const firstIn = (20 + Math.random() * 20) * 60 * 1000; // 20–40 мин
+  setTimeout(tick, firstIn);
+})();
+
+/* ─── DOWNLOAD DETECT ─── */
+const DL = {
+  ios:     { url:'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',       label:'iOS',     hint:'App Store',   ico:'🍏', id:'dlp-ios' },
+  macos:   { url:'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',       label:'macOS',   hint:'App Store',   ico:'💻', id:'dlp-macos' },
+  android: { url:'https://play.google.com/store/apps/details?id=com.happproxy',         label:'Android', hint:'Google Play', ico:'🤖', id:'dlp-android' },
+  windows: { url:'https://github.com/Happ-proxy/happ-desktop/releases/tag/2.17.1',     label:'Windows', hint:'GitHub',      ico:'🪟', id:'dlp-windows' },
+  linux:   { url:'http://happ.su/main/ru',                                               label:'Linux',   hint:'happ.su',     ico:'🐧', id:'dlp-linux' },
+};
+(function(){
+  const ua = navigator.userAgent, p = navigator.platform||'';
+  let os = 'windows';
+  if (/android/i.test(ua)) os='android';
+  else if (/iPad|iPhone|iPod/.test(ua)||(p==='MacIntel'&&navigator.maxTouchPoints>1)) os='ios';
+  else if (/Mac/.test(p)) os='macos';
+  else if (/Linux/.test(p)) os='linux';
+  const d = DL[os];
+  const hd = document.getElementById('hero-dl');
+  if (hd) hd.href = d.url;
+  const hh = document.getElementById('hero-hint');
+  if (hh) hh.innerHTML = 'Платформа: <span>'+d.label+'</span> · '+d.hint;
+  const mb = document.getElementById('dl-main-btn');
+  if (mb) mb.href = d.url;
+  document.getElementById('dl-main-ico').textContent = d.ico;
+  document.getElementById('dl-main-platform').textContent = d.label;
+  document.getElementById('dl-main-hint').textContent = d.hint;
+  document.getElementById(d.id)?.classList.add('active');
+})();
+
+/* ─── ALL 15 SERVERS ─── */
+const ALL_SRVS = [
+  {flag:'🇪🇺',name:'Автовыбор',  city:'EU · Auto',  k:'pl'},
+  {flag:'🇨🇿',name:'Чехия',      city:'Prague',      k:'pl'},
+  {flag:'🇧🇪',name:'Бельгия',    city:'Brussels',    k:'nl'},
+  {flag:'🇱🇻',name:'Латвия',     city:'Riga',        k:'ee'},
+  {flag:'🇨🇭',name:'Швейцария',  city:'Zurich',      k:'de'},
+  {flag:'🇨🇦',name:'Канада',     city:'Toronto',     k:'us'},
+  {flag:'🇸🇰',name:'Словакия',   city:'Bratislava',  k:'at'},
+  {flag:'🇵🇱',name:'Польша',     city:'Warsaw',      k:'pl'},
+  {flag:'🇳🇱',name:'Нидерланды', city:'Amsterdam',   k:'nl'},
+  {flag:'🇪🇪',name:'Эстония',    city:'Tallinn',     k:'ee'},
+  {flag:'🇩🇪',name:'Германия',   city:'Frankfurt',   k:'de'},
+  {flag:'🇺🇸',name:'США',        city:'New York',    k:'us'},
+  {flag:'🇦🇹',name:'Австрия',    city:'Vienna',      k:'at'},
+  {flag:'🇫🇮',name:'Финляндия',  city:'Helsinki',    k:'fi'},
+  {flag:'🇷🇺',name:'Россия',     city:'Moscow',      k:'ru'},
+];
+const PING_FB = {pl:12,de:8,nl:10,ee:18,at:22,us:95,fi:22,ru:5};
+
+function renderSrvs(api) {
+  const m = {};
+  if (api) api.forEach(s => m[s.id] = s);
+  document.getElementById('srv-grid').innerHTML = ALL_SRVS.map(s => {
+    const a = m[s.k]; const on = a ? a.online : true; const ping = a ? a.ping : PING_FB[s.k];
+    return `<div class="srv-card">
+      <div class="srv-left">
+        <span class="srv-flag">${s.flag}</span>
+        <div><div class="srv-name display">${s.name}</div><div class="srv-city">${s.city}</div></div>
+      </div>
+      <div class="srv-right">
+        <div class="srv-status"><div class="s-dot${on?'':' off'}"></div><span class="${on?'s-online':'s-offline'}">${on?'Онлайн':'Оффлайн'}</span></div>
+        <div class="srv-ping mono">${ping?ping+' ms':'— ms'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderSrvs(null);
+fetch('/pub/servers',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(d=>d&&renderSrvs(d)).catch(()=>{});
+
+/* ─── SCROLL ANIM ─── */
+const io = new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('show');io.unobserve(x.target);}}),{threshold:0.06});
+document.querySelectorAll('.fi').forEach(el=>io.observe(el));
+
+/* ─── FAQ ─── */
+function faqToggle(btn){
+  const it=btn.closest('.faq-item'),o=it.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(el=>el.classList.remove('open'));
+  if(!o)it.classList.add('open');
+}
+
+/* ─── MODAL CORE ─── */
+function openModal(id){
+  if(id==='login'){
+    const s=localStorage.getItem('dozor_session');
+    if(s){try{const{cabinet_token}=JSON.parse(s);if(cabinet_token){window.location.href='/cabinet/u/'+cabinet_token+'/';return;}}catch{}}
+  }
+  document.getElementById('modal-'+id).classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id){
+  document.getElementById('modal-'+id).classList.remove('open');
+  document.body.style.overflow='';
+  const m=document.getElementById(id==='login'?'login-msg':'reg-msg');
+  if(m){m.textContent='';m.className='modal-msg';}
+}
+function overlayClick(e,id){if(e.target===document.getElementById('modal-'+id))closeModal(id);}
+function switchModal(a,b){closeModal(a);setTimeout(()=>openModal(b),160);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['login','register'].forEach(id=>{const el=document.getElementById('modal-'+id);if(el&&el.classList.contains('open'))closeModal(id);});});
+
+function showMsg(scope,txt,type){const el=document.getElementById(scope+'-msg');el.textContent=txt;el.className='modal-msg '+type;}
+function setBusy(id,label){const b=document.getElementById(id);b.disabled=true;b.innerHTML=label||'<span class="spin"></span>';}
+function setReady(id,label){const b=document.getElementById(id);b.disabled=false;b.textContent=label;}
+
+/* ─── LOGIN ─── */
+async function submitLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('l-email').value.trim().toLowerCase();
+  const pwd=document.getElementById('l-pwd').value;
+  setBusy('l-btn');
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pwd})});
+    const d=await r.json();
+    if(d.success&&d.cabinet_token){
+      localStorage.setItem('dozor_session',JSON.stringify({cabinet_token:d.cabinet_token}));
+      window.location.href='/cabinet/u/'+d.cabinet_token+'/';
+    }else{showMsg('login',d.msg||'Ошибка входа','err');setReady('l-btn','Войти');}
+  }catch{showMsg('login','Нет соединения с сервером','err');setReady('l-btn','Войти');}
+}
+
+/* ─── REGISTER ─── */
+async function submitRegister(e){
+  e.preventDefault();
+  const name=document.getElementById('r-name').value.trim();
+  const email=document.getElementById('r-email').value.trim().toLowerCase();
+  const tg=document.getElementById('r-tg').value.trim().replace(/^@/,'');
+  const pwd=document.getElementById('r-pwd').value;
+  const cfm=document.getElementById('r-cfm').value;
+  if(name.length<2){showMsg('reg','Имя слишком короткое','err');return;}
+  if(pwd.length<8){showMsg('reg','Пароль слишком короткий (минимум 8 символов)','err');return;}
+  if(pwd!==cfm){showMsg('reg','Пароли не совпадают','err');return;}
+  setBusy('r-btn');
+  const body={email,password:pwd,name};if(tg)body.telegram_username=tg;
+  try{
+    const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.success&&d.cabinet_token){
+      localStorage.setItem('dozor_session',JSON.stringify({cabinet_token:d.cabinet_token}));
+      try{ym(109923042,'reachGoal','signup');}catch(e){}
+      window.location.href='/cabinet/u/'+d.cabinet_token+'/';
+    }else{showMsg('reg',d.msg||'Ошибка регистрации','err');setReady('r-btn','Создать аккаунт');}
+  }catch{showMsg('reg','Нет соединения с сервером','err');setReady('r-btn','Создать аккаунт');}
+}
+
+/* ─── TELEGRAM LOGIN ─── */
+let tgIv=null,tgTo=null;
+
+function cancelTgWait(){
+  if(tgIv)clearInterval(tgIv);if(tgTo)clearTimeout(tgTo);tgIv=tgTo=null;
+  sessionStorage.removeItem('dozor_tg_nonce');
+  document.getElementById('tg-lw').classList.remove('show');
+  document.getElementById('tg-lb').style.display='';
+  document.getElementById('tg-lb').disabled=false;
+}
+
+async function tgPoll(nonce,onOk,onFail){
+  return setInterval(async()=>{
+    try{
+      const pr=await fetch('/api/auth/tg-login-poll?nonce='+nonce);
+      const pd=await pr.json();
+      if(pd.status==='ok'&&pd.cabinet_token){clearInterval(tgIv);clearTimeout(tgTo);onOk(pd.cabinet_token);}
+      else if(pd.status==='expired'||pd.status==='invalid'){clearInterval(tgIv);onFail('Время истекло. Попробуйте снова.');}
+    }catch{}
+  },2000);
+}
+
+async function startTgLogin(){
+  const lb=document.getElementById('tg-lb');lb.disabled=true;
+  try{
+    const r=await fetch('/api/auth/tg-login-init',{method:'POST'});
+    const d=await r.json();
+    if(!d.success||!d.nonce)throw new Error();
+    const nonce=d.nonce;
+    sessionStorage.setItem('dozor_tg_nonce',nonce);
+    document.getElementById('tg-lw').classList.add('show');
+    lb.style.display='none';
+    window.open('https://t.me/dozor2026_bot?start=tglogin_'+nonce,'_blank');
+    tgIv=await tgPoll(nonce,
+      tok=>{cancelTgWait();localStorage.setItem('dozor_session',JSON.stringify({cabinet_token:tok}));window.location.href='/cabinet/u/'+tok+'/';},
+      msg=>{cancelTgWait();showMsg('login',msg,'err');}
+    );
+    tgTo=setTimeout(()=>{cancelTgWait();showMsg('login','Время ожидания истекло','err');},600000);
+  }catch{showMsg('login','Ошибка. Попробуйте ещё раз.','err');document.getElementById('tg-lb').disabled=false;}
+}
+
+async function startTgReg(){
+  const rb=document.getElementById('tg-rb');rb.disabled=true;rb.innerHTML='<span class="spin" style="border-top-color:#5bb8f5;border-color:rgba(91,184,245,.3)"></span> Ожидаю…';
+  try{
+    const r=await fetch('/api/auth/tg-login-init',{method:'POST'});
+    const d=await r.json();
+    if(!d.success||!d.nonce)throw new Error();
+    const nonce=d.nonce;
+    window.open('https://t.me/dozor2026_bot?start=tglogin_'+nonce,'_blank');
+    const iv=setInterval(async()=>{
+      try{
+        const pr=await fetch('/api/auth/tg-login-poll?nonce='+nonce);
+        const pd=await pr.json();
+        if(pd.status==='ok'&&pd.cabinet_token){clearInterval(iv);localStorage.setItem('dozor_session',JSON.stringify({cabinet_token:pd.cabinet_token}));window.location.href='/cabinet/u/'+pd.cabinet_token+'/';}
+        else if(pd.status==='expired'||pd.status==='invalid'){clearInterval(iv);showMsg('reg','Время истекло','err');rb.disabled=false;rb.textContent='Войти через Telegram';}
+      }catch{}
+    },2000);
+    setTimeout(()=>{clearInterval(iv);rb.disabled=false;rb.textContent='Войти через Telegram';},600000);
+  }catch{showMsg('reg','Ошибка. Попробуйте снова.','err');rb.disabled=false;rb.textContent='Войти через Telegram';}
+}
+
+/* Resume pending TG session */
+(function(){
+  const n=sessionStorage.getItem('dozor_tg_nonce');
+  if(!n)return;
+  openModal('login');
+  document.getElementById('tg-lw').classList.add('show');
+  document.getElementById('tg-lb').style.display='none';
+  tgIv=setInterval(async()=>{
+    try{
+      const pr=await fetch('/api/auth/tg-login-poll?nonce='+n);
+      const pd=await pr.json();
+      if(pd.status==='ok'&&pd.cabinet_token){cancelTgWait();localStorage.setItem('dozor_session',JSON.stringify({cabinet_token:pd.cabinet_token}));window.location.href='/cabinet/u/'+pd.cabinet_token+'/';}
+      else if(pd.status==='expired'||pd.status==='invalid'){cancelTgWait();}
+    }catch{}
+  },2000);
+})();
+
+/* ─── AUTH STATE ─── */
+(async function initAuthState(){
+  const s = localStorage.getItem('dozor_session');
+  if(!s) return;
+  let token;
+  try { token = JSON.parse(s).cabinet_token; } catch(e) { return; }
+  if(!token) return;
+
+  try {
+    const r = await fetch('/cabinet/api/' + token + '/me');
+    if(!r.ok) { localStorage.removeItem('dozor_session'); return; }
+    const d = await r.json();
+    if(!d || !d.user) { localStorage.removeItem('dozor_session'); return; }
+
+    // Прячем гостевые кнопки
+    const guest = document.getElementById('nav-guest');
+    if(guest) guest.style.display = 'none';
+
+    // Показываем виджет
+    const widget = document.getElementById('user-widget');
+    if(widget) widget.style.display = '';
+
+    // Аватар: фото из TG или инициал
+    const avatarEl = document.getElementById('user-avatar-el');
+    const name = d.user.first_name || d.user.username || '';
+    const initials = name ? name.charAt(0).toUpperCase() : '?';
+    if (d.user.photo_url) {
+      avatarEl.innerHTML = '<img src="' + d.user.photo_url + '" alt="" onerror="this.parentNode.innerHTML=\'<span>' + initials + '</span>\'">';
+    } else {
+      avatarEl.innerHTML = '<span>' + initials + '</span>';
+    }
+
+    // Dropdown: статус подписки
+    const subStatus = document.getElementById('dd-sub-status');
+    const subDays = document.getElementById('dd-sub-days');
+    const activeSub = d.subscriptions && d.subscriptions.length > 0 ? d.subscriptions[0] : null;
+    if(activeSub) {
+      const exp = new Date(activeSub.expiry_date);
+      const daysLeft = Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
+      subStatus.textContent = 'Подписка активна';
+      subStatus.className = 'user-dd-sub';
+      subDays.textContent = 'Осталось ' + daysLeft + ' ' + pluralDays(daysLeft);
+    } else {
+      subStatus.textContent = 'Нет активной подписки';
+      subStatus.className = 'user-dd-sub inactive';
+      subDays.textContent = '';
+    }
+
+    // Меняем CTA-кнопки
+    const ctaBtns = [
+      document.getElementById('nav-cta-btn'),
+      document.getElementById('hero-cta-btn'),
+      document.getElementById('cta-section-btn'),
+    ];
+    ctaBtns.forEach(function(btn) {
+      if(!btn) return;
+      btn.textContent = 'Личный кабинет';
+      btn.onclick = function(){ window.location.href = '/cabinet/'; };
+    });
+
+    // Кнопка поддержки — в кабинет на вкладку support
+    const supportBtn = document.getElementById('support-cta-btn');
+    if(supportBtn) {
+      supportBtn.removeAttribute('target');
+      supportBtn.href = '/cabinet/';
+      supportBtn.onclick = function(e){
+        e.preventDefault();
+        const s = localStorage.getItem('dozor_session');
+        let tok = '';
+        try { tok = JSON.parse(s).cabinet_token; } catch(err) {}
+        window.location.href = tok ? '/cabinet/u/' + tok + '/support' : '/cabinet/';
+      };
+    }
+
+  } catch(e) { /* сеть недоступна — оставляем как есть */ }
+})();
+
+function pluralDays(n){
+  const mod10=n%10, mod100=n%100;
+  if(mod10===1&&mod100!==11) return 'день';
+  if(mod10>=2&&mod10<=4&&(mod100<10||mod100>=20)) return 'дня';
+  return 'дней';
+}
+
+function toggleUserMenu(e){
+  e && e.stopPropagation();
+  const w = document.getElementById('user-widget');
+  if(w) w.classList.toggle('open');
+}
+document.addEventListener('click', function(e){
+  const w = document.getElementById('user-widget');
+  if(w && w.classList.contains('open') && !w.contains(e.target)) w.classList.remove('open');
+});
+
+function doLogout(e){
+  e && e.stopPropagation();
+  localStorage.removeItem('dozor_session');
+  window.location.reload();
+}
+</script>
+</body>
+</html>

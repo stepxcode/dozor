@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a0a0a"/>
+  <rect x="0" y="0" width="1200" height="630" fill="url(#bg)"/>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#00D97E" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0a0a0a" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <!-- Logo -->
+  <rect x="480" y="160" width="80" height="80" rx="16" fill="#00D97E"/>
+  <text x="520" y="222" font-family="Arial,sans-serif" font-size="56" font-weight="900" text-anchor="middle" fill="#0a0a0a">D</text>
+  <!-- Title -->
+  <text x="600" y="320" font-family="Arial,sans-serif" font-size="64" font-weight="900" text-anchor="middle" fill="#ffffff">DozorVPN</text>
+  <!-- Subtitle -->
+  <text x="600" y="385" font-family="Arial,sans-serif" font-size="28" text-anchor="middle" fill="#888888">Быстрый и надёжный VPN для России</text>
+  <!-- URL -->
+  <text x="600" y="510" font-family="Arial,sans-serif" font-size="22" text-anchor="middle" fill="#00D97E">mydozor.com</text>
+</svg>
